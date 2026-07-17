@@ -5,7 +5,7 @@ using System.Windows.Forms;
 namespace DataBase
 {
     /// <summary>
-    /// 主界面：查询练习 + 简单改库（UPDATE）练习。
+    /// 主界面：查询练习 + 增删改（INSERT / UPDATE / DELETE）练习。
     /// 学习建议：先点按钮看结果 → 再打开 DatabaseManager.cs 看同名方法注释。
     /// </summary>
     public partial class Form1 : Form
@@ -274,6 +274,136 @@ namespace DataBase
                 "用法：改名/城市/邮箱等 → 点绿色「保存到数据库」",
                 () => _dbManager.GetCustomersForEdit(),
                 EditMode.Customer);
+        }
+
+        private void btnAddArtist_Click(object sender, EventArgs e)
+        {
+            string name = txtKeyword.Text.Trim();
+            if (string.IsNullOrEmpty(name))
+            {
+                MessageBox.Show("请先在「关键字」框输入新艺术家姓名，再点「10.添加艺术家」。", "提示");
+                return;
+            }
+
+            try
+            {
+                int newId = _dbManager.InsertArtist(name);
+                lblStatus.Text = $"已添加艺术家，新编号 = {newId}";
+                txtSqlHint.Text =
+                    "【增】DatabaseManager.InsertArtist(\"" + name + "\")\n" +
+                    "【SQL】INSERT INTO Artist (Name) VALUES (@Name);  SELECT last_insert_rowid();\n" +
+                    "【知识点】INSERT 插入新行；主键 ArtistId 由数据库自动生成。\n" +
+                    "提示：可再点「11.删除选中艺术家」删掉刚加的（没有专辑，外键不会挡）。";
+
+                MessageBox.Show(
+                    $"添加成功！\n姓名：{name}\n新编号：{newId}\n\n下方已刷新为可编辑列表，可继续改名或删除。",
+                    "INSERT 结果",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                // 刷新列表，方便马上看到新人 / 练习删除
+                RunQuery(
+                    "【刚执行过 INSERT】下面是最新艺术家列表（编辑模式）\n" +
+                    "可点「11.删除选中艺术家」练习 DELETE，或改名字后点「保存到数据库」练习 UPDATE。",
+                    () => _dbManager.GetArtistsForEdit(),
+                    EditMode.Artist);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"添加失败: {ex.Message}", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnDeleteArtist_Click(object sender, EventArgs e)
+        {
+            if (dataGridView1.CurrentRow == null || dataGridView1.CurrentRow.IsNewRow)
+            {
+                MessageBox.Show(
+                    "请先点「1.全部艺术家」或「编辑艺术家」列出名单，再选中一行后删除。",
+                    "提示");
+                return;
+            }
+
+            if (!TryGetSelectedArtist(out int artistId, out string artistName))
+            {
+                MessageBox.Show(
+                    "当前表格没有艺术家编号列。\n请先点「1.全部艺术家」或「编辑艺术家」。",
+                    "提示");
+                return;
+            }
+
+            var confirm = MessageBox.Show(
+                $"确定删除？\n编号：{artistId}\n姓名：{artistName}\n\n" +
+                "【SQL】DELETE FROM Artist WHERE ArtistId = @ArtistId;\n" +
+                "若该艺术家还有专辑，数据库会因外键拒绝删除。",
+                "确认 DELETE",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirm != DialogResult.Yes)
+                return;
+
+            try
+            {
+                int count = _dbManager.DeleteArtist(artistId);
+                lblStatus.Text = count > 0
+                    ? $"已删除艺术家 {artistId}（{artistName}）"
+                    : "没有删到任何行（编号可能已不存在）";
+                txtSqlHint.Text =
+                    "【删】DatabaseManager.DeleteArtist(" + artistId + ")\n" +
+                    "【SQL】DELETE FROM Artist WHERE ArtistId = @ArtistId;\n" +
+                    "【知识点】DELETE 必须带 WHERE；否则可能删光整表。\n" +
+                    "【外键】若 Album 仍引用该 ArtistId，删除会失败。";
+
+                MessageBox.Show(
+                    count > 0 ? $"已删除 {count} 行。" : "没有删到任何行。",
+                    "DELETE 结果",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                RunQuery(
+                    "【刚执行过 DELETE】下面是最新艺术家列表。",
+                    () => _dbManager.GetArtistsForEdit(),
+                    EditMode.Artist);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "删除失败（常见原因：该艺术家还有专辑，外键不允许删）。\n\n" + ex.Message,
+                    "错误",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// 从当前选中行取出艺术家编号和姓名（兼容「编号/艺术家」别名和 ArtistId/Name 原列名）。
+        /// </summary>
+        private bool TryGetSelectedArtist(out int artistId, out string artistName)
+        {
+            artistId = 0;
+            artistName = "";
+            var row = dataGridView1.CurrentRow;
+            if (row == null)
+                return false;
+
+            object idValue = null;
+            if (dataGridView1.Columns.Contains("ArtistId"))
+                idValue = row.Cells["ArtistId"].Value;
+            else if (dataGridView1.Columns.Contains("编号"))
+                idValue = row.Cells["编号"].Value;
+
+            if (idValue == null || idValue == DBNull.Value)
+                return false;
+            if (!int.TryParse(idValue.ToString(), out artistId))
+                return false;
+
+            if (dataGridView1.Columns.Contains("Name"))
+                artistName = Convert.ToString(row.Cells["Name"].Value) ?? "";
+            else if (dataGridView1.Columns.Contains("艺术家"))
+                artistName = Convert.ToString(row.Cells["艺术家"].Value) ?? "";
+
+            return true;
         }
 
         // ---------- 只读查询按钮 ----------

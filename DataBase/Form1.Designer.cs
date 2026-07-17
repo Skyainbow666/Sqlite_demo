@@ -38,6 +38,8 @@
             this.btnTopCustomers = new System.Windows.Forms.Button();
             this.btnTopArtists = new System.Windows.Forms.Button();
             this.btnLongestTracks = new System.Windows.Forms.Button();
+            this.btnAddArtist = new System.Windows.Forms.Button();
+            this.btnDeleteArtist = new System.Windows.Forms.Button();
             this.dataGridView1 = new System.Windows.Forms.DataGridView();
             this.txtSqlHint = new System.Windows.Forms.TextBox();
             this.panelTop.SuspendLayout();
@@ -174,6 +176,8 @@
             this.panelButtons.Controls.Add(this.btnTopCustomers);
             this.panelButtons.Controls.Add(this.btnTopArtists);
             this.panelButtons.Controls.Add(this.btnLongestTracks);
+            this.panelButtons.Controls.Add(this.btnAddArtist);
+            this.panelButtons.Controls.Add(this.btnDeleteArtist);
             this.panelButtons.Dock = System.Windows.Forms.DockStyle.Top;
             this.panelButtons.Location = new System.Drawing.Point(0, 96);
             this.panelButtons.Name = "panelButtons";
@@ -271,6 +275,26 @@
             this.btnLongestTracks.UseVisualStyleBackColor = true;
             this.btnLongestTracks.Click += new System.EventHandler(this.btnLongestTracks_Click);
             // 
+            // btnAddArtist
+            // 
+            this.btnAddArtist.Margin = new System.Windows.Forms.Padding(4);
+            this.btnAddArtist.Name = "btnAddArtist";
+            this.btnAddArtist.Size = new System.Drawing.Size(150, 34);
+            this.btnAddArtist.TabIndex = 9;
+            this.btnAddArtist.Text = "10.添加艺术家";
+            this.btnAddArtist.UseVisualStyleBackColor = true;
+            this.btnAddArtist.Click += new System.EventHandler(this.btnAddArtist_Click);
+            // 
+            // btnDeleteArtist
+            // 
+            this.btnDeleteArtist.Margin = new System.Windows.Forms.Padding(4);
+            this.btnDeleteArtist.Name = "btnDeleteArtist";
+            this.btnDeleteArtist.Size = new System.Drawing.Size(160, 34);
+            this.btnDeleteArtist.TabIndex = 10;
+            this.btnDeleteArtist.Text = "11.删除选中艺术家";
+            this.btnDeleteArtist.UseVisualStyleBackColor = true;
+            this.btnDeleteArtist.Click += new System.EventHandler(this.btnDeleteArtist_Click);
+            // 
             // dataGridView1
             // 
             this.dataGridView1.AllowUserToAddRows = false;
@@ -355,6 +379,8 @@
         private System.Windows.Forms.Button btnTopCustomers;
         private System.Windows.Forms.Button btnTopArtists;
         private System.Windows.Forms.Button btnLongestTracks;
+        private System.Windows.Forms.Button btnAddArtist;
+        private System.Windows.Forms.Button btnDeleteArtist;
         private System.Windows.Forms.DataGridView dataGridView1;
         private System.Windows.Forms.TextBox txtSqlHint;
     }

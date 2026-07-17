@@ -632,5 +632,75 @@ namespace DataBase
             table.AcceptChanges();
             return updated;
         }
+
+        // =====================================================================
+        // 第 5 组：增 / 删（INSERT / DELETE）
+        // 和 UPDATE 一样，用 Execute，不需要 ExecuteReader
+        // =====================================================================
+
+        /// <summary>
+        /// 【增】新增一位艺术家
+        ///
+        /// ========== 完整 SQL ==========
+        /// INSERT INTO Artist (Name) VALUES (@Name);
+        /// SELECT last_insert_rowid();
+        ///
+        /// ========== 逐词解释 ==========
+        /// INSERT INTO Artist ...... 往 Artist 表插入新行
+        /// (Name) ...... 要填写的列（ArtistId 由数据库自动生成，不用写）
+        /// VALUES (@Name) ...... 具体值用参数传入
+        /// last_insert_rowid() ...... SQLite：刚才插入那一行的自增主键
+        ///
+        /// ========== 白话 ==========
+        /// 「在艺术家表里加一个新人，名字叫 XX，编号自动分配。」
+        ///
+        /// 返回值：新艺术家的 ArtistId。
+        /// </summary>
+        public int InsertArtist(string name)
+        {
+            const string sql = @"
+                INSERT INTO Artist (Name) VALUES (@Name);
+                SELECT last_insert_rowid();";
+
+            using (IDbConnection db = new SqliteConnection(_connectionString))
+            {
+                db.Open();
+                return db.ExecuteScalar<int>(sql, new { Name = name });
+            }
+        }
+
+        /// <summary>
+        /// 【删】按主键删除一位艺术家
+        ///
+        /// ========== 完整 SQL ==========
+        /// DELETE FROM Artist
+        /// WHERE ArtistId = @ArtistId;
+        ///
+        /// ========== 逐词解释 ==========
+        /// DELETE FROM Artist ...... 从 Artist 表删除行
+        /// WHERE ArtistId = @ArtistId ...... 必须带条件！否则会删光整表
+        ///
+        /// ========== 注意（外键） ==========
+        /// 如果这位艺术家还有专辑（Album.ArtistId 指向他），
+        /// 数据库会拒绝删除（外键约束），防止留下「孤儿专辑」。
+        /// 练习建议：先 INSERT 一个新艺术家，再立刻 DELETE 他（没有专辑，能删掉）。
+        ///
+        /// ========== 白话 ==========
+        /// 「找到编号是 XX 的艺术家，把他这一行删掉。」
+        ///
+        /// 返回值：删除了多少行（成功一般是 1，找不到是 0）。
+        /// </summary>
+        public int DeleteArtist(int artistId)
+        {
+            const string sql = @"
+                DELETE FROM Artist
+                WHERE ArtistId = @ArtistId;";
+
+            using (IDbConnection db = new SqliteConnection(_connectionString))
+            {
+                db.Open();
+                return db.Execute(sql, new { ArtistId = artistId });
+            }
+        }
     }
 }
